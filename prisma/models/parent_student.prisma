@@ -1,0 +1,20 @@
+// /// --------------------
+// /// ParentStudent junction (if you want many-to-many between parents and students)
+// /// --------------------
+// model ParentStudent {
+//   id        Int     @id @default(autoincrement())
+//   tenantId  Int     @map("tenant_id")
+//   tenant    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+//   parentId  Int     @map("parent_id")
+//   parent    User    @relation("ParentRef", fields: [parentId], references: [id], onDelete: Cascade)
+
+//   studentId Int     @map("student_id")
+//   student   Student @relation("StudentRef", fields: [studentId], references: [id], onDelete: Cascade)
+
+//   createdAt DateTime @default(now()) @map("created_at")
+
+//   @@unique([parentId, studentId])
+//   @@map("parent_students")
+//   @@index([tenantId])
+// }

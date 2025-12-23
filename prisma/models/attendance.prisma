@@ -1,0 +1,37 @@
+// /// --------------------
+// /// Attendance
+// /// --------------------
+
+// enum AttendanceStatus {
+//   present
+//   absent
+//   late
+//   excused
+// }
+
+// model Attendance {
+//   id           Int            @id @default(autoincrement())
+//   tenantId     Int            @map("tenant_id")
+//   tenant       Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+//   tenantCode   String?        @map("tenant_code")
+//   studentId    Int            @map("student_id")
+//   scheduleId   Int?           @map("schedule_id")
+//   date         DateTime       @map("date")
+//   status       AttendanceStatus @map("status")
+//   note         String?        @map("note")
+//   checkInAt    DateTime?      @map("check_in_at")
+//   checkOutAt   DateTime?      @map("check_out_at")
+//   markedByTeacherId Int?      @map("marked_by_teacher_id") // who marked attendance
+
+//   createdAt    DateTime       @default(now()) @map("created_at")
+//   updatedAt    DateTime       @updatedAt @map("updated_at")
+
+//   student      Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+//   schedule     Schedule?      @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+//   markedBy     Teacher?       @relation("AttendanceMarkedBy", fields: [markedByTeacherId], references: [id], onDelete: SetNull)
+
+//   @@map("attendances")
+//   @@index([tenantId, tenantCode])
+//   @@index([studentId, date])
+// }

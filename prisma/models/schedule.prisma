@@ -1,0 +1,32 @@
+// /// --------------------
+// /// Schedule (class timetable entries)
+// /// --------------------
+// model Schedule {
+//   id          Int       @id @default(autoincrement())
+//   tenantId    Int       @map("tenant_id")
+//   tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+//   tenantCode  String?   @map("tenant_code")
+//   classId     Int       @map("class_id")
+//   subjectId   Int       @map("subject_id")
+//   teacherId   Int       @map("teacher_id")
+//   dayOfWeek   String    @map("day_of_week")
+//   startTime   DateTime  @map("start_time")
+//   endTime     DateTime  @map("end_time")
+//   academicYearId Int?   @map("academic_year_id")
+
+//   createdAt   DateTime  @default(now()) @map("created_at")
+//   updatedAt   DateTime  @updatedAt @map("updated_at")
+
+//   // relations
+//   class       Class     @relation("ClassSchedules", fields: [classId], references: [id], onDelete: Cascade)
+//   subject     Subject   @relation("SubjectSchedules", fields: [subjectId], references: [id], onDelete: Cascade)
+//   teacher     Teacher   @relation("TeacherSchedules", fields: [teacherId], references: [id], onDelete: Cascade)
+//   attendances Attendance[]
+//   grades      Grade[]
+//   academicYear AcademicYear? @relation("AcademicYearSchedules",fields: [academicYearId], references: [id], onDelete: SetNull)
+
+//   @@map("schedules")
+//   @@index([tenantId, tenantCode])
+//   @@unique([classId, dayOfWeek, startTime, endTime, academicYearId])
+// }

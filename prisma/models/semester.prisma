@@ -1,0 +1,16 @@
+// model Semester {
+//   id              Int           @id @default(autoincrement())
+//   academicYearId  Int           @map("academic_year_id")
+//   academicYear    AcademicYear  @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+
+//   name            String        @map("name") // "Ganjil", "Genap"
+//   startDate       DateTime      @map("start_date")
+//   endDate         DateTime      @map("end_date")
+//   isActive        Boolean       @default(false)
+
+//   createdAt       DateTime      @default(now()) @map("created_at")
+//   updatedAt       DateTime      @updatedAt @map("updated_at")
+
+//   @@map("semesters")
+//   @@index([academicYearId, name])
+// }

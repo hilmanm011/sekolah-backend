@@ -1,0 +1,39 @@
+// /*
+//    1 User bisa punya 0 atau 1 Teacher
+// */
+
+// enum UserRole {
+//   admin
+//   teacher
+//   student
+//   parent
+// }
+
+// /// --------------------
+// /// Users & role mapping
+// /// --------------------
+// model User {
+//   id           Int        @id @default(autoincrement())
+//   tenantId     Int        @map("tenant_id")
+//   tenant       Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+//   role         UserRole   @map("role")
+//   name         String     @map("name")
+//   email        String     @map("email")
+//   passwordHash String     @map("password_hash")
+//   metadata     Json?      @default("{}") @map("metadata")
+//   isActive     Boolean    @default(true) @map("is_active")
+//   lastLogin    DateTime?  @map("last_login")
+
+//   createdAt    DateTime   @default(now()) @map("created_at")
+//   updatedAt    DateTime   @updatedAt @map("updated_at")
+
+//   teacher      Teacher?
+//   studentAsUser   Student[] @relation("StudentUser")
+//   studentAsParent Student[] @relation("StudentParent")
+//   parentStudents ParentStudent[] @relation("ParentRef")
+
+//   @@unique([tenantId, email])
+//   @@map("users")
+//   @@index([tenantId])
+// }

@@ -1,0 +1,24 @@
+// /// --------------------
+// /// TeachingAssignment (many-to-many join: teacher <-> class <-> subject)
+// /// --------------------
+// model TeachingAssignment {
+//   id          Int       @id @default(autoincrement())
+//   tenantId    Int       @map("tenant_id")
+//   tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+//   tenantCode  String?   @map("tenant_code")
+//   teacherId   Int       @map("teacher_id")
+//   classId     Int       @map("class_id")
+//   subjectId   Int       @map("subject_id")
+//   academicYearId Int?   @map("academic_year_id") // optional scoping
+//   createdAt   DateTime  @default(now()) @map("created_at")
+
+//   teacher     Teacher   @relation("TeacherAssignments", fields: [teacherId], references: [id], onDelete: Cascade)
+//   class       Class     @relation("ClassAssignments", fields: [classId], references: [id], onDelete: Cascade)
+//   subject     Subject   @relation("SubjectAssignments", fields: [subjectId], references: [id], onDelete: Cascade)
+//   academicYear AcademicYear? @relation("AcademicYearAssignments", fields: [academicYearId], references: [id], onDelete: SetNull)
+
+//   @@unique([teacherId, classId, subjectId, academicYearId])
+//   @@map("teaching_assignments")
+//   @@index([tenantId, tenantCode])
+// }

@@ -1,0 +1,18 @@
+// /// Subscription / billing simple model
+// model Subscription {
+//   id          Int       @id @default(autoincrement())
+//   tenantId    Int       @map("tenant_id")
+//   tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+//   plan        String
+//   startDate   DateTime? @map("start_date")
+//   endDate     DateTime? @map("end_date")
+//   paymentStatus String? @map("payment_status")
+//   paymentMethod String? @map("payment_method")
+//   totalAmount Decimal?  @map("total_amount")
+
+//   createdAt   DateTime  @default(now()) @map("created_at")
+//   updatedAt   DateTime  @updatedAt @map("updated_at")
+
+//   @@map("subscriptions")
+//   @@index([tenantId])
+// }

@@ -1,0 +1,25 @@
+// /// --------------------
+// /// Subjects
+// /// --------------------
+// model Subject {
+//   id           Int       @id @default(autoincrement())
+//   tenantId     Int       @map("tenant_id")
+//   tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+//   tenantCode   String?   @map("tenant_code")
+//   subjectName  String?   @map("subject_name")
+//   code         String?   @map("code")
+//   teacherId    Int?      @map("teacher_id")
+//   teacher      Teacher?  @relation("TeacherSubjects", fields: [teacherId], references: [id], onDelete: SetNull)
+//   gradeLevel   String?   @map("grade_level")
+
+//   createdAt    DateTime  @default(now()) @map("created_at")
+//   updatedAt    DateTime  @updatedAt @map("updated_at")
+
+//   teachingAssignments TeachingAssignment[] @relation("SubjectAssignments")
+//   schedules    Schedule[]  @relation("SubjectSchedules")
+//   grades       Grade[]
+
+//   @@map("subjects")
+//   @@index([tenantId, tenantCode])
+// }

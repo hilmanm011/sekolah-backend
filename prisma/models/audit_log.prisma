@@ -1,0 +1,15 @@
+// /// --------------------
+// /// AuditLog (optional lightweight)
+// /// --------------------
+// model AuditLog {
+//   id          Int       @id @default(autoincrement())
+//   tenantId    Int?      @map("tenant_id")
+//   actorId     Int?      @map("actor_id")
+//   entity      String    @map("entity")
+//   action      String    @map("action")
+//   payload     Json?     @map("payload")
+//   createdAt   DateTime  @default(now()) @map("created_at")
+
+//   @@map("audit_logs")
+//   @@index([tenantId])
+// }

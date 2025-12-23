@@ -1,0 +1,25 @@
+// /// --------------------
+// /// AcademicYear & Semester
+// /// --------------------
+// model AcademicYear {
+//   id         Int       @id @default(autoincrement())
+//   tenantId   Int       @map("tenant_id")
+//   tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+//   year       String    @map("year") // e.g. "2024/2025"
+//   startDate  DateTime  @map("start_date")
+//   endDate    DateTime  @map("end_date")
+//   isActive   Boolean   @default(false) @map("is_active")
+
+//   semesters  Semester[]
+//   classes    Class[]   // optional relation: classes tied to academic year
+
+//   createdAt  DateTime  @default(now()) @map("created_at")
+//   updatedAt  DateTime  @updatedAt @map("updated_at")
+
+//   teachingAssignments TeachingAssignment[] @relation("AcademicYearAssignments")
+//   schedules Schedule[] @relation("AcademicYearSchedules")
+
+//   @@map("academic_years")
+//   @@index([tenantId, year])
+// }

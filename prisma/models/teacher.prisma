@@ -1,0 +1,33 @@
+// /// --------------------
+// /// Teachers
+// ///  - 1 teacher references an optional User (account)
+// ///  - a teacher can be homeroom for many classes, teach many subjects, have many schedules/assignments
+// /// --------------------
+// model Teacher {
+//   id                    Int       @id @default(autoincrement())
+//   tenantId              Int       @map("tenant_id")
+//   tenant                Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+//   userId                Int?      @unique @map("user_id") // optional link to user account
+//   user                  User?     @relation(fields: [userId], references: [id])
+
+//   employeeCode          String?   @map("employee_code")
+//   subjectSpecialization String?   @map("subject_specialization")
+//   hireDate              DateTime? @map("hire_date")
+
+//   createdAt             DateTime  @default(now()) @map("created_at")
+//   updatedAt             DateTime  @updatedAt @map("updated_at")
+
+//   // relations
+//   homeroomClasses       Class[]              @relation("TeacherHomeroom")
+//   subjects              Subject[]            @relation("TeacherSubjects")
+//   teachingAssignments   TeachingAssignment[] @relation("TeacherAssignments")
+//   schedules             Schedule[]           @relation("TeacherSchedules")
+//   attendancesMarked     Attendance[]         @relation("AttendanceMarkedBy")
+//   lessonPlans           LessonPlan[]         @relation("TeacherLessonPlans")
+//   gradesGiven           Grade[]              @relation("TeacherGrades")
+  
+
+//   @@map("teachers")
+//   @@index([tenantId])
+// }

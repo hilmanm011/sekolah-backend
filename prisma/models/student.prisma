@@ -1,0 +1,33 @@
+// /// --------------------
+// /// Students
+// ///  - optionally linked to a User account
+// /// --------------------
+// model Student {
+//   id           Int       @id @default(autoincrement())
+//   tenantId     Int       @map("tenant_id")
+//   tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+//   tenantCode   String?   @map("tenant_code")
+//   userId       Int?      @map("user_id")
+//   user         User?     @relation("StudentUser", fields: [userId], references: [id])
+//   nisn         String?   @map("nisn")
+//   classId      Int?      @map("class_id")
+//   class        Class?    @relation(fields: [classId], references: [id])
+//   gender       String?   @map("gender")
+//   dateOfBirth  DateTime? @map("date_of_birth")
+//   address      String?   @map("address")
+
+//   parentId    Int?      @map("parent_id")
+//   parent      User?     @relation("StudentParent", fields: [parentId], references: [id], onDelete: SetNull)
+
+//   createdAt    DateTime  @default(now()) @map("created_at")
+//   updatedAt    DateTime  @updatedAt @map("updated_at")
+
+//   // relations
+//   parentLinks   ParentStudent[] @relation("StudentRef")
+//   attendances   Attendance[]
+//   grades        Grade[]
+
+//   @@map("students")
+//   @@index([tenantId, tenantCode])
+// }

@@ -1,0 +1,443 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// --------------------
+/// Enums
+/// --------------------
+enum SchoolLevel {
+  SD
+  SMP
+  SMA
+}
+
+enum UserRole {
+  admin
+  teacher
+  student
+  parent
+  staff
+}
+
+enum AttendanceStatus {
+  present
+  absent
+  late
+  excused
+}
+
+/// --------------------
+/// Core tenant + billing
+/// --------------------
+model Tenant {
+  id           Int       @id @default(autoincrement())
+  tenantCode   String    @unique @map("tenant_code")
+  schoolName   String    @map("school_name")
+  level        SchoolLevel @map("level")
+  domain       String?   @map("domain")
+  subdomain    String?   @map("subdomain")
+  theme        Json?     @default("{}") @map("theme")
+  contact      Json?     @default("{}") @map("contact")
+  config       Json?     @default("{}") @map("config")
+
+  status       String    @default("active") @map("status")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  // relations
+  users        User[]
+  classes      Class[]
+  academicYears AcademicYear[]
+  subscriptions Subscription[]
+  lessonPlans  LessonPlan[]
+  // useful indexes
+  @@map("tenants")
+  @@index([tenantCode])
+}
+
+/// Subscription / billing simple model
+model Subscription {
+  id          Int       @id @default(autoincrement())
+  tenantId    Int       @map("tenant_id")
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  plan        String
+  startDate   DateTime? @map("start_date")
+  endDate     DateTime? @map("end_date")
+  paymentStatus String? @map("payment_status")
+  paymentMethod String? @map("payment_method")
+  totalAmount Decimal?  @map("total_amount")
+
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  @@map("subscriptions")
+  @@index([tenantId])
+}
+
+/// --------------------
+/// Users & role mapping
+/// --------------------
+model User {
+  id           Int        @id @default(autoincrement())
+  tenantId     Int        @map("tenant_id")
+  tenant       Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  role         UserRole   @map("role")
+  name         String     @map("name")
+  email        String     @map("email")
+  passwordHash String     @map("password_hash")
+  metadata     Json?      @default("{}") @map("metadata")
+  isActive     Boolean    @default(true) @map("is_active")
+  lastLogin    DateTime?  @map("last_login")
+
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  // role-specific relations
+  teacher      Teacher?   @relation(fields: [id], references: [userId]) // 1:1 logical (optional)
+  // student relations (as account representing student)
+  studentAsUser   Student[] @relation("StudentUser")
+  // parent relations (a parent can have many children)
+  studentAsParent Student[] @relation("StudentParent")
+
+  @@unique([tenantId, email])
+  @@map("users")
+  @@index([tenantId])
+}
+
+/// --------------------
+/// Teachers
+///  - 1 teacher references an optional User (account)
+///  - a teacher can be homeroom for many classes, teach many subjects, have many schedules/assignments
+/// --------------------
+model Teacher {
+  id                    Int       @id @default(autoincrement())
+  tenantId              Int       @map("tenant_id")
+  tenant                Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  userId                Int?      @unique @map("user_id") // optional link to user account
+  user                  User?     @relation(fields: [userId], references: [id])
+
+  employeeCode          String?   @map("employee_code")
+  subjectSpecialization String?   @map("subject_specialization")
+  hireDate              DateTime? @map("hire_date")
+
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+
+  // relations
+  homeroomClasses       Class[]              @relation("TeacherHomeroom")
+  subjects              Subject[]            @relation("TeacherSubjects")
+  teachingAssignments   TeachingAssignment[] @relation("TeacherAssignments")
+  schedules             Schedule[]           @relation("TeacherSchedules")
+  attendancesMarked     Attendance[]         @relation("AttendanceMarkedBy")
+
+  @@map("teachers")
+  @@index([tenantId])
+}
+
+/// --------------------
+/// ParentStudent junction (if you want many-to-many between parents and students)
+/// --------------------
+model ParentStudent {
+  id        Int     @id @default(autoincrement())
+  tenantId  Int     @map("tenant_id")
+  tenant    Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  parentId  Int     @map("parent_id")
+  parent    User    @relation("ParentRef", fields: [parentId], references: [id], onDelete: Cascade)
+
+  studentId Int     @map("student_id")
+  student   Student @relation("StudentRef", fields: [studentId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([parentId, studentId])
+  @@map("parent_students")
+  @@index([tenantId])
+}
+
+/// --------------------
+/// Classes
+/// --------------------
+model Class {
+  id                Int       @id @default(autoincrement())
+  tenantId          Int       @map("tenant_id")
+  tenant            Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  tenantCode        String?   @map("tenant_code")
+  name              String?   @map("name")
+  gradeLevel        String?   @map("grade_level")
+  homeroomTeacherId Int?      @map("homeroom_teacher_id")
+  homeroomTeacher   Teacher?  @relation("TeacherHomeroom", fields: [homeroomTeacherId], references: [id], onDelete: SetNull)
+  academicYearId    Int?      @map("academic_year_id")
+  academicYear      AcademicYear? @relation(fields: [academicYearId], references: [id], onDelete: SetNull)
+
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  students          Student[]
+  schedules         Schedule[]            @relation("ClassSchedules")
+  teachingAssignments TeachingAssignment[] @relation("ClassAssignments")
+
+  @@map("classes")
+  @@index([tenantId, tenantCode])
+}
+
+/// --------------------
+/// Students
+///  - optionally linked to a User account
+/// --------------------
+model Student {
+  id           Int       @id @default(autoincrement())
+  tenantId     Int       @map("tenant_id")
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  tenantCode   String?   @map("tenant_code")
+  userId       Int?      @map("user_id")
+  user         User?     @relation("StudentUser", fields: [userId], references: [id])
+  nisn         String?   @map("nisn")
+  classId      Int?      @map("class_id")
+  class        Class?    @relation(fields: [classId], references: [id])
+  gender       String?   @map("gender")
+  dateOfBirth  DateTime? @map("date_of_birth")
+  address      String?   @map("address")
+
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  // relations
+  parentLinks   ParentStudent[] @relation("StudentRef")
+  attendances   Attendance[]
+  grades        Grade[]
+
+  @@map("students")
+  @@index([tenantId, tenantCode])
+}
+
+/// --------------------
+/// Subjects
+/// --------------------
+model Subject {
+  id           Int       @id @default(autoincrement())
+  tenantId     Int       @map("tenant_id")
+  tenant       Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  tenantCode   String?   @map("tenant_code")
+  subjectName  String?   @map("subject_name")
+  code         String?   @map("code")
+  teacherId    Int?      @map("teacher_id")
+  teacher      Teacher?  @relation("TeacherSubjects", fields: [teacherId], references: [id], onDelete: SetNull)
+  gradeLevel   String?   @map("grade_level")
+
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  teachingAssignments TeachingAssignment[] @relation("SubjectAssignments")
+  schedules    Schedule[]  @relation("SubjectSchedules")
+  grades       Grade[]
+
+  @@map("subjects")
+  @@index([tenantId, tenantCode])
+}
+
+/// --------------------
+/// TeachingAssignment (many-to-many join: teacher <-> class <-> subject)
+/// --------------------
+model TeachingAssignment {
+  id          Int       @id @default(autoincrement())
+  tenantId    Int       @map("tenant_id")
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  tenantCode  String?   @map("tenant_code")
+  teacherId   Int       @map("teacher_id")
+  classId     Int       @map("class_id")
+  subjectId   Int       @map("subject_id")
+  academicYearId Int?   @map("academic_year_id") // optional scoping
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  teacher     Teacher   @relation("TeacherAssignments", fields: [teacherId], references: [id], onDelete: Cascade)
+  class       Class     @relation("ClassAssignments", fields: [classId], references: [id], onDelete: Cascade)
+  subject     Subject   @relation("SubjectAssignments", fields: [subjectId], references: [id], onDelete: Cascade)
+  academicYear AcademicYear? @relation(fields: [academicYearId], references: [id], onDelete: SetNull)
+
+  @@unique([teacherId, classId, subjectId, academicYearId])
+  @@map("teaching_assignments")
+  @@index([tenantId, tenantCode])
+}
+
+/// --------------------
+/// Schedule (class timetable entries)
+/// --------------------
+model Schedule {
+  id          Int       @id @default(autoincrement())
+  tenantId    Int       @map("tenant_id")
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  tenantCode  String?   @map("tenant_code")
+  classId     Int       @map("class_id")
+  subjectId   Int       @map("subject_id")
+  teacherId   Int       @map("teacher_id")
+  dayOfWeek   String    @map("day_of_week")
+  startTime   DateTime  @map("start_time")
+  endTime     DateTime  @map("end_time")
+  academicYearId Int?   @map("academic_year_id")
+
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  // relations
+  class       Class     @relation("ClassSchedules", fields: [classId], references: [id], onDelete: Cascade)
+  subject     Subject   @relation("SubjectSchedules", fields: [subjectId], references: [id], onDelete: Cascade)
+  teacher     Teacher   @relation("TeacherSchedules", fields: [teacherId], references: [id], onDelete: Cascade)
+  attendances Attendance[]
+  grades      Grade[]
+  academicYear AcademicYear? @relation(fields: [academicYearId], references: [id], onDelete: SetNull)
+
+  @@map("schedules")
+  @@index([tenantId, tenantCode])
+  @@unique([classId, dayOfWeek, startTime, endTime, academicYearId])
+}
+
+/// --------------------
+/// Attendance
+/// --------------------
+model Attendance {
+  id           Int            @id @default(autoincrement())
+  tenantId     Int            @map("tenant_id")
+  tenant       Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  tenantCode   String?        @map("tenant_code")
+  studentId    Int            @map("student_id")
+  scheduleId   Int?           @map("schedule_id")
+  date         DateTime       @map("date")
+  status       AttendanceStatus @map("status")
+  note         String?        @map("note")
+  checkInAt    DateTime?      @map("check_in_at")
+  checkOutAt   DateTime?      @map("check_out_at")
+  markedByTeacherId Int?      @map("marked_by_teacher_id") // who marked attendance
+
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  student      Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  schedule     Schedule?      @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+  markedBy     Teacher?       @relation("AttendanceMarkedBy", fields: [markedByTeacherId], references: [id], onDelete: SetNull)
+
+  @@map("attendances")
+  @@index([tenantId, tenantCode])
+  @@index([studentId, date])
+}
+
+/// --------------------
+/// Grade (score)
+/// --------------------
+model Grade {
+  id          Int       @id @default(autoincrement())
+  tenantId    Int       @map("tenant_id")
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  tenantCode  String?   @map("tenant_code")
+  studentId   Int       @map("student_id")
+  subjectId   Int       @map("subject_id")
+  scheduleId   Int?     @map("schedule_id")
+  teacherId   Int?      @map("teacher_id")
+  semester    String    @map("semester")
+  score       Decimal?  @map("score")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  student     Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject     Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  schedule    Schedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+  teacher     Teacher?  @relation(fields: [teacherId], references: [id], onDelete: SetNull)
+
+  @@unique([studentId, subjectId, semester])
+  @@map("grades")
+  @@index([tenantId, tenantCode])
+}
+
+/// --------------------
+/// AcademicYear & Semester
+/// --------------------
+model AcademicYear {
+  id         Int       @id @default(autoincrement())
+  tenantId   Int       @map("tenant_id")
+  tenant     Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  year       String    @map("year") // e.g. "2024/2025"
+  startDate  DateTime  @map("start_date")
+  endDate    DateTime  @map("end_date")
+  isActive   Boolean   @default(false) @map("is_active")
+
+  semesters  Semester[]
+  classes    Class[]   // optional relation: classes tied to academic year
+
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+
+  @@map("academic_years")
+  @@index([tenantId, year])
+}
+
+model Semester {
+  id              Int           @id @default(autoincrement())
+  academicYearId  Int           @map("academic_year_id")
+  academicYear    AcademicYear  @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+
+  name            String        @map("name") // "Ganjil", "Genap"
+  startDate       DateTime      @map("start_date")
+  endDate         DateTime      @map("end_date")
+  isActive        Boolean       @default(false)
+
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  @@map("semesters")
+  @@index([academicYearId, name])
+}
+
+/// --------------------
+/// LessonPlan / Materials (optional)
+/// --------------------
+model LessonPlan {
+  id          Int       @id @default(autoincrement())
+  tenantId    Int       @map("tenant_id")
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  teacherId   Int       @map("teacher_id")
+  classId     Int?      @map("class_id")
+  subjectId   Int?      @map("subject_id")
+  title       String    @map("title")
+  description String?   @map("description")
+  resources   Json?     @default("{}") @map("resources") // links, files meta
+
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  teacher     Teacher   @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@map("lesson_plans")
+  @@index([tenantId])
+}
+
+/// --------------------
+/// AuditLog (optional lightweight)
+/// --------------------
+model AuditLog {
+  id          Int       @id @default(autoincrement())
+  tenantId    Int?      @map("tenant_id")
+  actorId     Int?      @map("actor_id")
+  entity      String    @map("entity")
+  action      String    @map("action")
+  payload     Json?     @map("payload")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@map("audit_logs")
+  @@index([tenantId])
+}

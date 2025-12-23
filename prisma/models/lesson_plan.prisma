@@ -1,0 +1,23 @@
+// /// --------------------
+// /// LessonPlan / Materials (optional)
+// /// --------------------
+// model LessonPlan {
+//   id          Int       @id @default(autoincrement())
+//   tenantId    Int       @map("tenant_id")
+//   tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+//   teacherId   Int       @map("teacher_id")
+//   classId     Int?      @map("class_id")
+//   subjectId   Int?      @map("subject_id")
+//   title       String    @map("title")
+//   description String?   @map("description")
+//   resources   Json?     @default("{}") @map("resources") // links, files meta
+
+//   createdAt   DateTime  @default(now()) @map("created_at")
+//   updatedAt   DateTime  @updatedAt @map("updated_at")
+
+//   teacher     Teacher   @relation("TeacherLessonPlans", fields: [teacherId], references: [id], onDelete: Cascade)
+
+//   @@map("lesson_plans")
+//   @@index([tenantId])
+// }

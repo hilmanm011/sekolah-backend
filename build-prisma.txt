@@ -1,0 +1,29 @@
+import fs from "fs";
+import path from "path";
+
+const schemaPath = path.resolve("prisma/schema.prisma");
+const modelsDir = path.resolve("prisma/models");
+
+const header = `
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+`;
+
+const files = fs.readdirSync(modelsDir).filter((f) => f.endsWith(".prisma"));
+
+let combined = header + "\n\n// --- Models ---\n\n";
+
+for (const file of files) {
+  const content = fs.readFileSync(path.join(modelsDir, file), "utf8");
+  combined += `// From: ${file}\n${content}\n\n`;
+}
+
+fs.writeFileSync(schemaPath, combined);
+
+console.log("✅ Prisma schema built successfully!");

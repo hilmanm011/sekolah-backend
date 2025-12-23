@@ -1,0 +1,42 @@
+// enum SchoolLevel {
+//   SD
+//   SMP
+//   SMA
+// }
+
+// /// --------------------
+// /// Core tenant + billing
+// /// --------------------
+// model Tenant {
+//   id           Int       @id @default(autoincrement())
+//   tenantCode   String    @unique @map("tenant_code")
+//   schoolName   String    @map("school_name")
+//   level        SchoolLevel @map("level")
+//   domain       String?   @map("domain")
+//   subdomain    String?   @map("subdomain")
+//   theme        Json?     @default("{}") @map("theme")
+//   contact      Json?     @default("{}") @map("contact")
+//   config       Json?     @default("{}") @map("config")
+
+//   status       String    @default("active") @map("status")
+//   createdAt    DateTime  @default(now()) @map("created_at")
+//   updatedAt    DateTime  @updatedAt @map("updated_at")
+
+//   // relations
+//   users        User[]
+//   classes      Class[]
+//   teachers     Teacher[]
+//   subjects     Subject[]
+//   students     Student[]
+//   schedules     Schedule[]
+//   attendances     Attendance[]
+//   grades     Grade[]
+//   parentStudents     ParentStudent[]
+//   academicYears AcademicYear[]
+//   teachingAssignments TeachingAssignment[]
+//   subscriptions Subscription[]
+//   lessonPlans  LessonPlan[]
+//   // useful indexes
+//   @@map("tenants")
+//   @@index([tenantCode])
+// }

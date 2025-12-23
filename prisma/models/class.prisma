@@ -1,0 +1,26 @@
+// /// --------------------
+// /// Classes
+// /// --------------------
+// model Class {
+//   id                Int       @id @default(autoincrement())
+//   tenantId          Int       @map("tenant_id")
+//   tenant            Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+//   tenantCode        String?   @map("tenant_code")
+//   name              String?   @map("name")
+//   gradeLevel        String?   @map("grade_level")
+//   homeroomTeacherId Int?      @map("homeroom_teacher_id")
+//   homeroomTeacher   Teacher?  @relation("TeacherHomeroom", fields: [homeroomTeacherId], references: [id], onDelete: SetNull)
+//   academicYearId    Int?      @map("academic_year_id")
+//   academicYear      AcademicYear? @relation(fields: [academicYearId], references: [id], onDelete: SetNull)
+
+//   createdAt         DateTime  @default(now()) @map("created_at")
+//   updatedAt         DateTime  @updatedAt @map("updated_at")
+
+//   students          Student[]
+//   schedules         Schedule[]            @relation("ClassSchedules")
+//   teachingAssignments TeachingAssignment[] @relation("ClassAssignments")
+
+//   @@map("classes")
+//   @@index([tenantId, tenantCode])
+// }

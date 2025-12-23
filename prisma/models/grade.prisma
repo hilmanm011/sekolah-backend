@@ -1,0 +1,27 @@
+// /// --------------------
+// /// Grade (score)
+// /// --------------------
+// model Grade {
+//   id          Int       @id @default(autoincrement())
+//   tenantId    Int       @map("tenant_id")
+//   tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+//   tenantCode  String?   @map("tenant_code")
+//   studentId   Int       @map("student_id")
+//   subjectId   Int       @map("subject_id")
+//   scheduleId   Int?     @map("schedule_id")
+//   teacherId   Int?      @map("teacher_id")
+//   semester    String    @map("semester")
+//   score       Decimal?  @map("score")
+//   createdAt   DateTime  @default(now()) @map("created_at")
+//   updatedAt   DateTime  @updatedAt @map("updated_at")
+
+//   student     Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+//   subject     Subject   @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+//   schedule    Schedule? @relation(fields: [scheduleId], references: [id], onDelete: SetNull)
+//   teacher     Teacher?  @relation("TeacherGrades",fields: [teacherId], references: [id], onDelete: SetNull)
+
+//   @@unique([studentId, subjectId, semester])
+//   @@map("grades")
+//   @@index([tenantId, tenantCode])
+// }
